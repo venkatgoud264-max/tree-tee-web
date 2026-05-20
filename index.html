@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VANTA — Tees on Trees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FFFBEE; --bark:#5C2E0A; --bark-mid:#8B4E2A; --bark-light:#B87048;
+  --leaf:#2D7A3A; --leaf-light:#52B86A; --leaf-bright:#7ED957;
+  --sky1:#5BC8E8; --sky2:#A8E6F0; --ground:#D4E8A0;
+  --coral:#FF5733; --blue:#2D7DD2; --violet:#7B2FBE; --golden:#F4A400;
+  --mint:#00B4A0; --rose:#E8336D; --indigo:#3B4FCC; --orange:#F07F20;
+  --teal:#0A8C7C; --ruby:#C0213C; --lime:#6DBF2E; --sky:#1E90FF;
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'Plus Jakarta Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--bark);font-family:var(--font-body);font-weight:400;line-height:1.6;overflow-x:hidden;cursor:none}
+/* Cursor */
+.cursor{width:12px;height:12px;border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:.15s;background:var(--coral)}
+.cursor-ring{width:40px;height:40px;border:2px solid var(--coral);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.4}
+a,button,.tee-card,.size-opt{cursor:none}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:20px 56px;transition:all .4s}
+nav.scrolled{background:rgba(255,251,238,.96);backdrop-filter:blur(14px);border-bottom:2px solid #E8D89A;padding:14px 56px;box-shadow:0 4px 24px rgba(92,46,10,.1)}
+.nav-logo{font-family:var(--font-display);font-size:32px;font-weight:900;font-style:italic;color:var(--cream);text-decoration:none;position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.05em;transition:color .4s;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+nav.scrolled .nav-logo{color:var(--bark);text-shadow:none}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.9);transition:.3s;padding:4px 0;border-bottom:2px solid transparent}
+nav.scrolled .nav-links a{color:var(--bark-mid)}
+.nav-links a:hover{border-bottom-color:var(--golden);color:var(--golden)}
+nav.scrolled .nav-links a:hover{color:var(--coral)}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-icon-btn{background:rgba(255,255,255,.2);border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--cream);transition:.3s}
+nav.scrolled .nav-icon-btn{background:var(--cream);color:var(--bark);box-shadow:0 2px 8px rgba(92,46,10,.15)}
+.nav-icon-btn:hover{transform:scale(1.1)}
+.cart-badge{position:relative}
+.cart-dot{position:absolute;top:-4px;right:-4px;width:18px;height:18px;background:var(--coral);border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid var(--cream)}
+
+/* ── HERO ── */
+.hero{height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hero-sky{position:absolute;inset:0;background:linear-gradient(160deg,#3FBCE8 0%,#79D9F0 30%,#B8EDFF 60%,#FFE4A0 85%,#FFD47A 100%)}
+.hero-clouds{position:absolute;top:0;left:0;right:0;height:50%;pointer-events:none}
+.cloud{position:absolute;background:#fff;border-radius:50px;opacity:.75;animation:floatCloud linear infinite}
+.cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.c1{width:120px;height:40px;top:12%;left:-140px;animation-duration:40s;animation-delay:0s}
+.c1::before{width:60px;height:60px;top:-25px;left:20px}
+.c1::after{width:40px;height:40px;top:-15px;left:60px}
+.c2{width:180px;height:50px;top:22%;left:-200px;animation-duration:55s;animation-delay:-18s}
+.c2::before{width:80px;height:80px;top:-35px;left:30px}
+.c2::after{width:55px;height:55px;top:-22px;left:90px}
+.c3{width:140px;height:44px;top:8%;left:-160px;animation-duration:48s;animation-delay:-30s}
+.c3::before{width:65px;height:65px;top:-28px;left:25px}
+@keyframes floatCloud{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 220px))}}
+.hero-sun{position:absolute;top:60px;right:100px;width:90px;height:90px;background:radial-gradient(circle,#FFE066 40%,#FFD700 70%,transparent 100%);border-radius:50%;box-shadow:0 0 0 20px rgba(255,215,0,.18),0 0 0 40px rgba(255,215,0,.10),0 0 0 60px rgba(255,215,0,.05);animation:pulse-sun 3s ease-in-out infinite}
+@keyframes pulse-sun{0%,100%{box-shadow:0 0 0 20px rgba(255,215,0,.18),0 0 0 40px rgba(255,215,0,.10)}50%{box-shadow:0 0 0 28px rgba(255,215,0,.22),0 0 0 55px rgba(255,215,0,.12)}}
+.hero-ground{position:absolute;bottom:0;left:0;right:0;height:22%;background:linear-gradient(180deg,#B8D96A 0%,#8BBF45 60%,#6A9E30 100%);border-radius:60% 60% 0 0 / 30% 30% 0 0}
+.hero-tree-wrap{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);width:900px;max-width:90vw}
+.hero-content-text{position:relative;z-index:5;text-align:center;padding:0 20px;margin-top:-80px}
+.hero-eyebrow{font-size:11px;font-weight:600;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.8);margin-bottom:14px;text-shadow:0 1px 4px rgba(0,0,0,.2);animation:fadeDown .9s ease .2s both}
+.hero-title{font-family:var(--font-display);font-size:clamp(52px,10vw,120px);font-weight:900;font-style:italic;color:#fff;line-height:.9;text-shadow:0 4px 24px rgba(0,0,0,.25);animation:fadeDown .9s ease .4s both;margin-bottom:20px}
+.hero-title span{color:var(--golden)}
+.hero-subtitle{font-size:clamp(13px,1.5vw,17px);color:rgba(255,255,255,.85);font-weight:400;text-shadow:0 1px 6px rgba(0,0,0,.2);animation:fadeDown .9s ease .6s both;margin-bottom:36px}
+.hero-cta{display:inline-flex;align-items:center;gap:12px;padding:16px 38px;background:var(--coral);color:#fff;border:none;border-radius:50px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;font-family:var(--font-body);box-shadow:0 8px 30px rgba(255,87,51,.45);transition:all .35s;animation:fadeDown .9s ease .8s both}
+.hero-cta:hover{background:var(--golden);transform:translateY(-3px);box-shadow:0 14px 40px rgba(244,164,0,.5)}
+.hero-cta-arrow{font-size:18px;transition:transform .3s}
+.hero-cta:hover .hero-cta-arrow{transform:translateX(5px)}
+.scroll-bounce{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:24px;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-10px)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── MARQUEE ── */
+.marquee-wrap{overflow:hidden;padding:0;background:var(--bark);border-top:4px solid var(--golden)}
+.marquee-track{display:flex;gap:0;animation:mscroll 30s linear infinite;white-space:nowrap;width:max-content}
+.marquee-item{font-family:var(--font-display);font-size:22px;font-weight:700;font-style:italic;color:var(--golden);padding:16px 40px;flex-shrink:0;letter-spacing:.05em}
+.marquee-sep{color:var(--bark-light);padding:16px 0;font-size:22px}
+@keyframes mscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── COLLECTION ── */
+.collection{padding:80px 48px 100px;background:var(--cream)}
+.collection-header{text-align:center;margin-bottom:64px}
+.section-eyebrow{font-size:11px;font-weight:700;letter-spacing:.35em;text-transform:uppercase;color:var(--leaf);margin-bottom:12px}
+.collection-title{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);font-weight:900;color:var(--bark);line-height:1;margin-bottom:16px}
+.collection-title em{font-style:italic;color:var(--coral)}
+.collection-sub{font-size:16px;color:var(--bark-mid);max-width:500px;margin:0 auto 36px}
+.collection-controls{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.filter-pill{padding:10px 24px;border-radius:50px;border:2px solid var(--bark-light);background:transparent;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--bark-mid);transition:all .3s;font-family:var(--font-body)}
+.filter-pill.active,.filter-pill:hover{background:var(--bark);color:#fff;border-color:var(--bark)}
+.sort-pill{padding:10px 20px;border-radius:50px;border:2px solid var(--leaf);background:transparent;font-size:12px;font-weight:600;color:var(--leaf);font-family:var(--font-body);letter-spacing:.08em;outline:none}
+
+/* Branch row */
+.branch-row{margin-bottom:72px}
+.branch-rail{width:100%;margin-bottom:-4px;display:block;overflow:visible}
+.tee-row-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0 12px}
+@media(max-width:900px){.tee-row-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.tee-row-grid{grid-template-columns:repeat(1,1fr)}}
+
+/* Hanging tee card */
+.tee-hanger{display:flex;flex-direction:column;align-items:center;transform:rotate(var(--rot,0deg));transform-origin:top center;animation:sway var(--dur,5s) ease-in-out infinite;animation-delay:var(--dly,0s);padding-top:0}
+.hang-string{width:2px;height:52px;background:linear-gradient(180deg,#8B6014,#C8941C);margin-bottom:0;flex-shrink:0}
+.hang-pin{width:14px;height:22px;background:linear-gradient(160deg,#F0C030,#B88010);border-radius:3px 3px 5px 5px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 2px 4px rgba(0,0,0,.2);flex-shrink:0}
+@keyframes sway{0%,100%{transform:rotate(var(--rot,0deg))}50%{transform:rotate(calc(var(--rot,0deg) + 3deg))}}
+.tee-card{background:var(--color,#FF5733);border-radius:18px 18px 22px 22px;overflow:hidden;width:100%;box-shadow:0 8px 28px rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.12);transition:transform .35s,box-shadow .35s;position:relative;margin-top:-2px}
+.tee-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.tee-img-wrap{position:relative;aspect-ratio:3/4;overflow:hidden}
+.tee-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .5s;filter:saturate(0.4) brightness(1.05) contrast(1.05)}
+.tee-card:hover .tee-img-wrap img{transform:scale(1.08)}
+.tee-color-band{height:6px;background:rgba(255,255,255,.35)}
+.tee-info{padding:16px 18px 18px;background:var(--color,#FF5733)}
+.tee-name{font-family:var(--font-display);font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;line-height:1.2}
+.tee-meta{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.tee-variant-badge{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;background:rgba(255,255,255,.25);color:#fff;padding:4px 10px;border-radius:20px}
+.tee-price{font-size:18px;font-weight:700;color:#fff}
+.tee-actions{display:flex;gap:8px;margin-top:14px}
+.tee-add-btn{flex:1;padding:10px;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-family:var(--font-body);transition:all .25s}
+.tee-add-btn:hover{background:rgba(255,255,255,.4)}
+.tee-wish-btn{width:40px;height:40px;padding:0;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .25s}
+.tee-wish-btn:hover{background:rgba(255,255,255,.4)}
+.tee-wish-btn.active{background:rgba(255,255,255,.5)}
+.tee-badge-new{position:absolute;top:12px;left:12px;background:var(--golden);color:var(--bark);font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:4px 10px;border-radius:20px}
+
+/* ── CRAFT SECTION ── */
+.craft{display:grid;grid-template-columns:1fr 1fr;min-height:80vh}
+.craft-visual{position:relative;overflow:hidden;background:linear-gradient(135deg,#2D7A3A,#1A5028)}
+.craft-visual-bg{position:absolute;inset:0;opacity:.25;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.craft-img{width:100%;height:100%;object-fit:cover;opacity:.6;filter:saturate(.5);position:absolute;inset:0}
+.craft-visual-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;gap:28px}
+.craft-stat-ring{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:20px;padding:28px 40px;text-align:center;backdrop-filter:blur(8px)}
+.craft-stat-num{font-family:var(--font-display);font-size:48px;font-weight:900;color:var(--leaf-bright);line-height:1}
+.craft-stat-lbl{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-top:6px}
+.craft-content{background:var(--bark);padding:80px 72px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+.craft-eyebrow{font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--golden);margin-bottom:20px}
+.craft-title{font-family:var(--font-display);font-size:clamp(36px,3.5vw,54px);font-weight:900;line-height:1.05;margin-bottom:28px}
+.craft-title em{font-style:italic;color:var(--leaf-bright)}
+.craft-body{font-size:16px;line-height:1.9;color:rgba(255,255,255,.75);margin-bottom:18px;max-width:420px}
+.craft-cta{display:inline-flex;align-items:center;gap:12px;margin-top:36px;padding:14px 36px;background:var(--leaf);color:#fff;border:none;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;font-family:var(--font-body);transition:all .3s;box-shadow:0 6px 24px rgba(45,122,58,.5)}
+.craft-cta:hover{background:var(--leaf-bright);transform:translateY(-2px)}
+
+/* ── FEATURES ── */
+.features{display:grid;grid-template-columns:repeat(4,1fr)}
+.feature-card{padding:56px 44px;display:flex;flex-direction:column;gap:16px;border-right:3px solid rgba(92,46,10,.08);transition:all .3s;position:relative;overflow:hidden}
+.feature-card:last-child{border-right:none}
+.feature-card::before{content:'';position:absolute;inset:0;opacity:0;transition:.4s;background:var(--card-bg)}
+.feature-card:hover::before{opacity:.06}
+.feature-icon{font-size:42px;margin-bottom:8px}
+.feature-num{font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--grey-400,#9a9991)}
+.feature-title{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.2;color:var(--bark)}
+.feature-body{font-size:14px;color:var(--bark-mid);line-height:1.85}
+.feature-card:nth-child(1){background:#FFF0EB;--card-bg:var(--coral)} 
+.feature-card:nth-child(2){background:#EBF4FF;--card-bg:var(--blue)}
+.feature-card:nth-child(3){background:#F0FAF0;--card-bg:var(--leaf)}
+.feature-card:nth-child(4){background:#FFF8E6;--card-bg:var(--golden)}
+
+/* ── TESTIMONIALS ── */
+.testimonials{padding:100px 56px;background:var(--bark)}
+.testimonials .section-eyebrow{color:var(--golden)}
+.testimonials-title{font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:900;font-style:italic;color:#fff;text-align:center;margin-bottom:64px}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.testi-card{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.12);border-radius:20px;padding:40px 36px;display:flex;flex-direction:column;gap:20px;transition:all .3s}
+.testi-card:hover{background:rgba(255,255,255,.14);transform:translateY(-4px)}
+.testi-stars{color:var(--golden);font-size:18px;letter-spacing:3px}
+.testi-quote{font-family:var(--font-display);font-size:19px;font-style:italic;font-weight:400;line-height:1.65;color:rgba(255,255,255,.9)}
+.testi-author{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.testi-card:nth-child(1){border-top:3px solid var(--coral)}
+.testi-card:nth-child(2){border-top:3px solid var(--golden)}
+.testi-card:nth-child(3){border-top:3px solid var(--leaf-bright)}
+
+/* ── NEWSLETTER ── */
+.newsletter{padding:90px 56px;background:linear-gradient(135deg,var(--coral) 0%,var(--violet) 100%);display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.nl-title{font-family:var(--font-display);font-size:clamp(32px,4vw,52px);font-weight:900;color:#fff;line-height:1.05;margin-bottom:12px}
+.nl-title em{font-style:italic}
+.nl-sub{color:rgba(255,255,255,.75);font-size:16px}
+.nl-form{display:flex;gap:0;border-radius:50px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+.nl-input{flex:1;padding:18px 28px;border:none;background:rgba(255,255,255,.95);font-size:15px;font-family:var(--font-body);outline:none;color:var(--bark)}
+.nl-btn{padding:18px 34px;background:var(--bark);color:#fff;border:none;font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;font-family:var(--font-body);transition:background .3s;white-space:nowrap}
+.nl-btn:hover{background:var(--bark-mid)}
+
+/* ── FOOTER ── */
+footer{background:#1A0D06;color:#fff;padding:80px 56px 40px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;margin-bottom:64px}
+.footer-brand{font-family:var(--font-display);font-size:52px;font-weight:900;font-style:italic;color:var(--golden);margin-bottom:16px}
+.footer-tagline{font-size:14px;color:rgba(255,255,255,.5);line-height:1.85;max-width:260px;margin-bottom:28px}
+.footer-social{display:flex;gap:10px}
+.footer-social a{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);text-decoration:none;font-size:14px;transition:all .3s}
+.footer-social a:hover{border-color:var(--golden);color:var(--golden);transform:translateY(-2px)}
+.footer-col-title{font-size:10px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:24px}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:12px}
+.footer-links a,.footer-links button{color:rgba(255,255,255,.6);text-decoration:none;font-size:14px;transition:color .3s;background:none;border:none;padding:0;font-family:var(--font-body);text-align:left;font-weight:400}
+.footer-links a:hover,.footer-links button:hover{color:var(--golden)}
+.footer-bottom{display:flex;justify-content:space-between;padding-top:28px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:rgba(255,255,255,.3);flex-wrap:wrap;gap:12px}
+
+/* ── CART ── */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0);z-index:200;pointer-events:none;transition:background .4s}
+.cart-overlay.open{background:rgba(0,0,0,.55);pointer-events:all}
+.cart-drawer{position:fixed;top:0;right:0;width:430px;height:100vh;background:#fff;z-index:201;transform:translateX(100%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.2)}
+.cart-drawer.open{transform:translateX(0)}
+.cart-header{padding:28px 32px;border-bottom:2px solid #F0EAD6;display:flex;justify-content:space-between;align-items:center;background:var(--cream)}
+.cart-header h2{font-family:var(--font-display);font-size:28px;font-weight:900;color:var(--bark)}
+.cart-header h2 em{font-style:italic;color:var(--coral)}
+.close-btn{background:none;border:none;cursor:none;font-size:20px;color:var(--bark-mid);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.2s}
+.close-btn:hover{background:var(--cream);color:var(--bark)}
+.cart-items{flex:1;overflow-y:auto;padding:16px 32px}
+.cart-item{display:grid;grid-template-columns:88px 1fr auto;gap:16px;padding:20px 0;border-bottom:1.5px solid #F0EAD6}
+.cart-item-img{width:88px;height:114px;object-fit:cover;border-radius:10px;background:var(--cream)}
+.cart-item-name{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--bark);margin-bottom:4px}
+.cart-item-detail{font-size:11px;color:var(--bark-mid);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}
+.qty-controls{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600;color:var(--bark)}
+.qty-btn{background:var(--cream);border:1.5px solid #E0D4B8;width:32px;height:32px;border-radius:50%;cursor:none;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--bark);transition:all .2s}
+.qty-btn:hover{background:var(--bark);color:#fff;border-color:var(--bark)}
+.remove-btn{background:none;border:none;font-size:11px;color:#B0A090;letter-spacing:.15em;text-transform:uppercase;cursor:none;font-family:var(--font-body);margin-top:6px;display:block;transition:color .2s}
+.remove-btn:hover{color:var(--coral)}
+.cart-item-price{font-size:16px;font-weight:700;color:var(--bark);padding-top:2px}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;gap:16px;text-align:center}
+.cart-empty-icon{font-size:56px}
+.cart-empty-title{font-family:var(--font-display);font-size:26px;font-weight:700;font-style:italic;color:var(--bark-mid)}
+.cart-empty-sub{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#B0A090}
+.browse-btn{margin-top:8px;padding:12px 28px;border-radius:50px;background:var(--coral);color:#fff;border:none;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-family:var(--font-body);transition:.3s}
+.browse-btn:hover{background:var(--bark)}
+.cart-footer{padding:16px 32px 32px;border-top:2px solid #F0EAD6;background:var(--cream)}
+.cart-line{display:flex;justify-content:space-between;font-size:13px;color:var(--bark-mid);margin-bottom:8px;letter-spacing:.08em}
+.cart-total-row{display:flex;justify-content:space-between;margin:16px 0 24px;padding-top:12px;border-top:1.5px solid #E0D4B8}
+.cart-total-row span:first-child{font-family:var(--font-display);font-size:26px;font-weight:900;color:var(--bark)}
+.cart-total-row span:last-child{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--coral)}
+.checkout-btn{width:100%;padding:17px;background:var(--bark);color:#fff;border:none;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-family:var(--font-body);transition:.3s;margin-bottom:10px;box-shadow:0 6px 24px rgba(92,46,10,.3)}
+.checkout-btn:hover{background:var(--coral)}
+.continue-btn{width:100%;padding:13px;background:transparent;color:var(--bark-mid);border:1.5px solid #D0C4A8;border-radius:50px;font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;font-family:var(--font-body);transition:.3s}
+.continue-btn:hover{border-color:var(--bark);color:var(--bark)}
+
+/* ── PRODUCT MODAL ── */
+.product-overlay-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:400;display:none;align-items:center;justify-content:center;padding:20px}
+.product-overlay-modal.open{display:flex}
+.product-modal{background:#fff;width:820px;max-width:96vw;display:grid;grid-template-columns:1fr 1fr;max-height:90vh;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.product-modal-img{position:relative;overflow:hidden;background:var(--cream)}
+.product-modal-img img{width:100%;height:100%;object-fit:cover;filter:saturate(.5) brightness(1.05)}
+.modal-close-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.9);border:none;width:40px;height:40px;border-radius:50%;cursor:none;display:flex;align-items:center;justify-content:center;font-size:16px;z-index:5;color:var(--bark);box-shadow:0 2px 8px rgba(0,0,0,.15);transition:.2s}
+.modal-close-btn:hover{background:#fff;transform:scale(1.1)}
+.product-modal-body{padding:48px 44px;display:flex;flex-direction:column;overflow-y:auto}
+.modal-color-dot{width:18px;height:18px;border-radius:50%;display:inline-block;margin-right:10px;vertical-align:middle}
+.modal-eyebrow{font-size:10px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--bark-mid);margin-bottom:10px}
+.modal-name{font-family:var(--font-display);font-size:36px;font-weight:900;color:var(--bark);margin-bottom:6px}
+.modal-variant{font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--bark-mid);margin-bottom:20px;display:flex;align-items:center}
+.modal-price{font-family:var(--font-display);font-size:32px;font-weight:700;color:var(--coral);margin-bottom:24px}
+.modal-desc{font-size:14px;color:var(--bark-mid);line-height:1.9;margin-bottom:28px;flex:1}
+.size-label{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--bark-mid);margin-bottom:12px}
+.size-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.size-opt{width:44px;height:44px;border:2px solid #E0D4B8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--bark-mid);transition:all .2s}
+.size-opt:hover,.size-opt.selected{background:var(--bark);color:#fff;border-color:var(--bark)}
+.size-guide-lnk{font-size:11px;color:var(--coral);text-decoration:underline;text-underline-offset:3px;background:none;border:none;font-family:var(--font-body);margin-bottom:24px;display:block}
+.modal-add-btn{width:100%;padding:16px;background:var(--bark);color:#fff;border:none;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;font-family:var(--font-body);transition:.3s;box-shadow:0 6px 20px rgba(92,46,10,.3);margin-bottom:10px}
+.modal-add-btn:hover{background:var(--coral)}
+.modal-wish-btn{width:100%;padding:12px;background:transparent;color:var(--bark-mid);border:1.5px solid #E0D4B8;border-radius:50px;font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;font-family:var(--font-body);transition:.3s}
+.modal-wish-btn:hover{border-color:var(--rose);color:var(--rose)}
+
+/* ── CHECKOUT ── */
+.checkout-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+.checkout-overlay.open{display:flex}
+.checkout-modal{background:#fff;width:880px;max-width:96vw;display:grid;grid-template-columns:1fr 360px;max-height:92vh;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.checkout-form-wrap{padding:52px 48px;overflow-y:auto}
+.checkout-back{display:flex;align-items:center;gap:8px;background:none;border:none;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--bark-mid);font-family:var(--font-body);margin-bottom:36px;transition:color .2s}
+.checkout-back:hover{color:var(--coral)}
+.checkout-title{font-family:var(--font-display);font-size:38px;font-weight:900;color:var(--bark);margin-bottom:4px}
+.checkout-sub{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--bark-mid);margin-bottom:32px}
+.steps-bar{display:flex;gap:6px;margin-bottom:36px}
+.step-tab{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;padding:8px 16px;border-radius:20px;color:var(--bark-mid);background:#F0E8D8;transition:.3s;border:none;font-family:var(--font-body)}
+.step-tab.active{background:var(--bark);color:#fff}
+.step-tab.done{background:var(--leaf);color:#fff}
+.form-step{display:none}.form-step.active{display:block}
+.form-section-lbl{font-size:10px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--bark-mid);padding-bottom:12px;border-bottom:1.5px solid #E8DCc8;margin-bottom:22px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-group label{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--bark-mid)}
+.form-group input,.form-group select{padding:12px 0;border:none;border-bottom:1.5px solid #D8CCB8;background:transparent;font-size:14px;font-family:var(--font-body);color:var(--bark);outline:none;transition:border-color .3s;width:100%}
+.form-group input:focus,.form-group select:focus{border-bottom-color:var(--coral)}
+.form-group input.err{border-bottom-color:var(--coral)}
+.field-err{font-size:11px;color:var(--coral);display:none}
+.field-err.show{display:block}
+.step-next{width:100%;padding:16px;background:var(--bark);color:#fff;border:none;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-family:var(--font-body);margin-top:28px;transition:.3s;box-shadow:0 6px 20px rgba(92,46,10,.25)}
+.step-next:hover{background:var(--coral)}
+.place-order{width:100%;padding:17px;background:linear-gradient(135deg,var(--coral),var(--violet));color:#fff;border:none;border-radius:50px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-family:var(--font-body);margin-top:36px;transition:.3s;box-shadow:0 8px 28px rgba(255,87,51,.4)}
+.place-order:hover{opacity:.9;transform:translateY(-2px)}
+.checkout-summary-panel{background:var(--cream);padding:52px 36px;border-left:2px solid #E8DCC8;overflow-y:auto}
+.summary-lbl{font-size:10px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--bark-mid);margin-bottom:28px}
+.sum-item{display:flex;gap:14px;margin-bottom:20px;padding-bottom:20px;border-bottom:1.5px solid #E0D4B8}
+.sum-item-img{width:64px;height:82px;object-fit:cover;border-radius:10px;background:#E8DCC8;flex-shrink:0}
+.sum-item-name{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--bark);margin-bottom:4px}
+.sum-item-det{font-size:10px;color:var(--bark-mid);text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px}
+.sum-item-price{font-size:15px;font-weight:700;color:var(--coral)}
+.sum-line{display:flex;justify-content:space-between;font-size:13px;color:var(--bark-mid);margin-bottom:10px}
+.sum-grand{display:flex;justify-content:space-between;margin-top:16px;padding-top:16px;border-top:2px solid #C8B89A}
+.sum-grand span:first-child{font-family:var(--font-display);font-size:26px;font-weight:900;color:var(--bark)}
+.sum-grand span:last-child{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--coral)}
+.order-success{display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:60px 40px;min-height:380px}
+.order-success.show{display:flex}
+.success-emoji{font-size:72px;animation:celebrate .6s ease}
+@keyframes celebrate{0%{transform:scale(0) rotate(-20deg)}80%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+.success-title{font-family:var(--font-display);font-size:46px;font-weight:900;font-style:italic;color:var(--bark)}
+.success-num{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--bark-mid)}
+.success-body{font-size:15px;color:var(--bark-mid);line-height:1.85;max-width:320px}
+.success-close{padding:13px 40px;border-radius:50px;border:2px solid var(--bark);background:transparent;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-family:var(--font-body);margin-top:14px;transition:all .3s}
+.success-close:hover{background:var(--bark);color:#fff}
+
+/* ── INFO MODAL ── */
+.info-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.info-overlay.open{display:flex}
+.info-modal{background:#fff;width:600px;max-width:96vw;max-height:86vh;overflow-y:auto;padding:56px 52px;position:relative;border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.info-modal-close{position:absolute;top:22px;right:26px;background:var(--cream);border:none;width:38px;height:38px;border-radius:50%;font-size:17px;color:var(--bark-mid);cursor:none;display:flex;align-items:center;justify-content:center;transition:.2s}
+.info-modal-close:hover{background:var(--bark);color:#fff}
+.info-modal-eyebrow{font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--coral);margin-bottom:10px}
+.info-modal-title{font-family:var(--font-display);font-size:38px;font-weight:900;color:var(--bark);margin-bottom:32px;line-height:1.1}
+.info-modal-title em{font-style:italic;color:var(--coral)}
+.info-modal-body{font-size:14px;color:var(--bark-mid);line-height:1.95}
+.info-modal-body p{margin-bottom:18px}
+.info-modal-body h3{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--bark);margin:28px 0 12px}
+.info-modal-body ul{padding-left:20px;margin-bottom:18px}
+.info-modal-body li{margin-bottom:8px}
+.size-table{width:100%;border-collapse:collapse;margin:20px 0;font-size:13px}
+.size-table th{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--bark-mid);padding:10px 14px;border-bottom:2px solid #E0D4B8;text-align:left}
+.size-table td{padding:12px 14px;border-bottom:1.5px solid #F0EAD6;color:var(--bark-mid)}
+
+/* ── SEARCH ── */
+.search-overlay{position:fixed;inset:0;background:rgba(255,251,238,.97);z-index:600;display:none;flex-direction:column;align-items:center;padding-top:100px}
+.search-overlay.open{display:flex}
+.search-close{position:absolute;top:28px;right:44px;background:none;border:none;font-size:28px;color:var(--bark-mid);cursor:none;transition:.2s}
+.search-close:hover{color:var(--coral);transform:scale(1.2)}
+.search-input-wrap{width:600px;max-width:90vw;border-bottom:3px solid var(--bark);display:flex;align-items:center;gap:16px;margin-bottom:44px}
+.search-input{flex:1;font-family:var(--font-display);font-size:38px;font-weight:700;border:none;background:transparent;outline:none;color:var(--bark);padding:14px 0}
+.search-input::placeholder{color:#D0C0A0}
+.search-results-grid{width:600px;max-width:90vw;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.search-item{display:flex;flex-direction:column;gap:10px;transition:.25s}
+.search-item:hover{transform:translateY(-4px)}
+.search-item img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
+.search-item-name{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--bark)}
+.search-item-price{font-size:13px;color:var(--coral);font-weight:600}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bark);color:#fff;padding:14px 28px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:0;transition:all .4s;z-index:9999;pointer-events:none;white-space:nowrap;box-shadow:0 8px 28px rgba(92,46,10,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  nav{padding:18px 28px}nav.scrolled{padding:14px 28px}
+  .nav-links{display:none}
+  .hero-tree-wrap{width:95vw}
+  .collection{padding:60px 24px 80px}
+  .tee-row-grid{grid-template-columns:repeat(2,1fr)}
+  .craft{grid-template-columns:1fr}
+  .craft-visual{min-height:260px}
+  .features{grid-template-columns:repeat(2,1fr)}
+  .feature-card{padding:40px 32px;border-bottom:2px solid rgba(92,46,10,.08)}
+  .testimonials{padding:72px 28px}
+  .testi-grid{grid-template-columns:1fr;gap:24px}
+  .newsletter{grid-template-columns:1fr;padding:72px 28px;gap:32px}
+  footer{padding:64px 28px 36px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:36px}
+  .cart-drawer{width:100%;max-width:430px}
+  .checkout-modal{grid-template-columns:1fr}
+  .checkout-summary-panel{display:none}
+  .product-modal{grid-template-columns:1fr}
+  .product-modal-img{height:50vw;max-height:300px}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <ul class="nav-links">
+    <li><a href="#collection" onclick="smoothTo('collection',event)">Collection</a></li>
+    <li><a href="#craft" onclick="smoothTo('craft',event)">Craft</a></li>
+    <li><a href="#about" onclick="smoothTo('about',event)">About</a></li>
+  </ul>
+  <a href="#" class="nav-logo" onclick="smoothTo('hero',event)">Vanta</a>
+  <div class="nav-right">
+    <button class="nav-icon-btn" onclick="openSearch()" title="Search">⌕</button>
+    <button class="nav-icon-btn cart-badge" onclick="openCart()" title="Cart">
+      🛍
+      <span class="cart-dot" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-sky"></div>
+  <div class="hero-clouds">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+  <div class="hero-sun"></div>
+
+  <!-- Hero text -->
+  <div class="hero-content-text" style="position:relative;z-index:10;margin-bottom:20px">
+    <p class="hero-eyebrow">Premium Indian Cotton · Mumbai Atelier</p>
+    <h1 class="hero-title">Tees on <span>Trees</span></h1>
+    <p class="hero-subtitle">Black & white t-shirts — now hanging where they belong.</p>
+    <button class="hero-cta" onclick="smoothTo('collection')">Shop the Collection <span class="hero-cta-arrow">→</span></button>
+  </div>
+
+  <!-- SVG Tree with hanging tees -->
+  <div class="hero-tree-wrap">
+    <svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;overflow:visible">
+      <!-- Tree trunk -->
+      <path d="M 450 480 Q 445 380 440 300 Q 438 260 442 220" stroke="#5C2E0A" stroke-width="38" fill="none" stroke-linecap="round"/>
+      <path d="M 440 320 Q 438 300 440 280" stroke="#6B3A1A" stroke-width="34" fill="none" stroke-linecap="round"/>
+
+      <!-- Left main branch -->
+      <path d="M 442 260 Q 340 210 220 160 Q 140 130 80 105" stroke="#6B3A1A" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <!-- Left sub-branch upper -->
+      <path d="M 280 190 Q 250 140 240 80" stroke="#7B4A2A" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <!-- Left sub-branch lower -->
+      <path d="M 340 210 Q 320 170 340 110" stroke="#7B4A2A" stroke-width="14" fill="none" stroke-linecap="round"/>
+
+      <!-- Right main branch -->
+      <path d="M 442 240 Q 560 190 700 150 Q 800 120 860 95" stroke="#6B3A1A" stroke-width="24" fill="none" stroke-linecap="round"/>
+      <!-- Right sub-branch upper -->
+      <path d="M 680 158 Q 700 110 720 65" stroke="#7B4A2A" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <!-- Right sub-branch lower -->
+      <path d="M 600 168 Q 610 115 640 75" stroke="#7B4A2A" stroke-width="14" fill="none" stroke-linecap="round"/>
+
+      <!-- Top branch -->
+      <path d="M 442 220 Q 440 160 445 100 Q 447 60 450 30" stroke="#7B4A2A" stroke-width="18" fill="none" stroke-linecap="round"/>
+
+      <!-- Leaves clusters -->
+      <g fill="#35A05A" opacity=".9">
+        <ellipse cx="80" cy="90" rx="28" ry="16" transform="rotate(-30,80,90)"/>
+        <ellipse cx="55" cy="105" rx="22" ry="13" transform="rotate(20,55,105)"/>
+        <ellipse cx="105" cy="78" rx="20" ry="12" transform="rotate(-50,105,78)"/>
+        <ellipse cx="72" cy="72" rx="18" ry="11" transform="rotate(10,72,72)"/>
+      </g>
+      <g fill="#52B86A" opacity=".85">
+        <ellipse cx="240" cy="65" rx="26" ry="15" transform="rotate(-20,240,65)"/>
+        <ellipse cx="218" cy="80" rx="21" ry="13" transform="rotate(35,218,80)"/>
+        <ellipse cx="262" cy="76" rx="19" ry="11" transform="rotate(-45,262,76)"/>
+      </g>
+      <g fill="#35A05A" opacity=".9">
+        <ellipse cx="340" cy="98" rx="25" ry="14" transform="rotate(25,340,98)"/>
+        <ellipse cx="318" cy="112" rx="20" ry="12" transform="rotate(-15,318,112)"/>
+        <ellipse cx="360" cy="107" rx="18" ry="10" transform="rotate(40,360,107)"/>
+      </g>
+      <g fill="#7ED957" opacity=".8">
+        <ellipse cx="450" cy="16" rx="30" ry="18" transform="rotate(-10,450,16)"/>
+        <ellipse cx="425" cy="28" rx="22" ry="13" transform="rotate(30,425,28)"/>
+        <ellipse cx="475" cy="22" rx="20" ry="12" transform="rotate(-35,475,22)"/>
+      </g>
+      <g fill="#52B86A" opacity=".88">
+        <ellipse cx="640" cy="60" rx="28" ry="16" transform="rotate(-25,640,60)"/>
+        <ellipse cx="615" cy="74" rx="22" ry="13" transform="rotate(20,615,74)"/>
+        <ellipse cx="663" cy="70" rx="19" ry="11" transform="rotate(-40,663,70)"/>
+      </g>
+      <g fill="#35A05A" opacity=".9">
+        <ellipse cx="720" cy="48" rx="27" ry="16" transform="rotate(15,720,48)"/>
+        <ellipse cx="698" cy="60" rx="21" ry="12" transform="rotate(-30,698,60)"/>
+        <ellipse cx="742" cy="55" rx="18" ry="10" transform="rotate(40,742,55)"/>
+      </g>
+      <g fill="#7ED957" opacity=".8">
+        <ellipse cx="860" cy="78" rx="28" ry="16" transform="rotate(-20,860,78)"/>
+        <ellipse cx="838" cy="90" rx="22" ry="13" transform="rotate(25,838,90)"/>
+        <ellipse cx="880" cy="86" rx="20" ry="11" transform="rotate(-40,880,86)"/>
+      </g>
+
+      <!-- Hanging T-shirts on branches -->
+      <!-- Helper: string + clothespin + tee at branch endpoint -->
+
+      <!-- Tee 1 at far left (80,105) coral -->
+      <g class="hero-tee" style="--hdly:0s">
+        <line x1="80" y1="105" x2="80" y2="158" stroke="#8B6014" stroke-width="2.5"/>
+        <rect x="74" y="156" width="12" height="16" rx="2" fill="#F0C030"/>
+        <path d="M 58,174 L 42,185 L 49,200 L 60,193 L 60,228 L 100,228 L 100,193 L 111,200 L 118,185 L 102,174 Q 96,165 90,168 Q 84,172 79,168 Q 74,165 68,174 Z" fill="#FF5733"/>
+        <text x="71" y="208" font-size="10" fill="rgba(255,255,255,.6)" font-family="sans-serif">BLK</text>
+      </g>
+
+      <!-- Tee 2 at left branch ~180,145 blue -->
+      <g class="hero-tee" style="--hdly:0.7s">
+        <line x1="180" y1="145" x2="180" y2="196" stroke="#8B6014" stroke-width="2.5"/>
+        <rect x="174" y="194" width="12" height="16" rx="2" fill="#F0C030"/>
+        <path d="M 158,212 L 142,223 L 149,238 L 160,231 L 160,266 L 200,266 L 200,231 L 211,238 L 218,223 L 202,212 Q 196,203 190,206 Q 184,210 179,206 Q 174,203 168,212 Z" fill="#2D7DD2"/>
+        <text x="171" y="246" font-size="10" fill="rgba(255,255,255,.6)" font-family="sans-serif">WHT</text>
+      </g>
+
+      <!-- Tee 3 at left-mid sub-branch 330,108 violet -->
+      <g class="hero-tee" style="--hdly:1.2s">
+        <line x1="335" y1="108" x2="335" y2="155" stroke="#8B6014" stroke-width="2.5"/>
+        <rect x="329" y="153" width="12" height="16" rx="2" fill="#F0C030"/>
+        <path d="M 313,171 L 297,182 L 304,197 L 315,190 L 315,225 L 355,225 L 355,190 L 366,197 L 373,182 L 357,171 Q 351,162 345,165 Q 339,169 334,165 Q 329,162 323,171 Z" fill="#7B2FBE"/>
+        <text x="326" y="205" font-size="10" fill="rgba(255,255,255,.6)" font-family="sans-serif">BLK</text>
+      </g>
+
+      <!-- Tee 4 top center 450,30 golden -->
+      <g class="hero-tee" style="--hdly:0.4s">
+        <line x1="450" y1="32" x2="450" y2="75" stroke="#8B6014" stroke-width="2.5"/>
+        <rect x="444" y="73" width="12" height="16" rx="2" fill="#F0C030"/>
+        <path d="M 428,91 L 412,102 L 419,117 L 430,110 L 430,145 L 470,145 L 470,110 L 481,117 L 488,102 L 472,91 Q 466,82 460,85 Q 454,89 449,85 Q 444,82 438,91 Z" fill="#F4A400"/>
+        <text x="441" y="125" font-size="10" fill="rgba(255,255,255,.6)" font-family="sans-serif">WHT</text>
+      </g>
+
+      <!-- Tee 5 right-center 620,75 mint -->
+      <g class="hero-tee" style="--hdly:0.9s">
+        <line x1="625" y1="74" x2="625" y2="120" stroke="#8B6014" stroke-width="2.5"/>
+        <rect x="619" y="118" width="12" height="16" rx="2" fill="#F0C030"/>
+        <path d="M 603,136 L 587,147 L 594,162 L 605,155 L 605,190 L 645,190 L 645,155 L 656,162 L 663,147 L 647,136 Q 641,127 635,130 Q 629,134 624,130 Q 619,127 613,136 Z" fill="#00B4A0"/>
+        <text x="616" y="170" font-size="10" fill="rgba(255,255,255,.6)" font-family="sans-serif">BLK</text>
+      </g>
+
+      <!-- Tee 6 right sub 720,65 rose -->
+      <g class="hero-tee" style="--hdly:1.5s">
+        <line x1="720" y1="65" x2="720" y2="110" stroke="#8B6014" stroke-width="2.5"/>
+        <rect x="714" y="108" width="12" height="16" rx="2" fill="#F0C030"/>
+        <path d="M 698,126 L 682,137 L 689,152 L 700,145 L 700,180 L 740,180 L 740,145 L 751,152 L 758,137 L 742,126 Q 736,117 730,120 Q 724,124 719,120 Q 714,117 708,126 Z" fill="#E8336D"/>
+        <text x="711" y="160" font-size="10" fill="rgba(255,255,255,.6)" font-family="sans-serif">WHT</text>
+      </g>
+
+      <!-- Tee 7 far right 860,95 indigo -->
+      <g class="hero-tee" style="--hdly:0.3s">
+        <line x1="858" y1="95" x2="858" y2="140" stroke="#8B6014" stroke-width="2.5"/>
+        <rect x="852" y="138" width="12" height="16" rx="2" fill="#F0C030"/>
+        <path d="M 836,156 L 820,167 L 827,182 L 838,175 L 838,210 L 878,210 L 878,175 L 889,182 L 896,167 L 880,156 Q 874,147 868,150 Q 862,154 857,150 Q 852,147 846,156 Z" fill="#3B4FCC"/>
+        <text x="849" y="190" font-size="10" fill="rgba(255,255,255,.6)" font-family="sans-serif">BLK</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-ground"></div>
+  <div class="scroll-bounce">↓</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">🌿 Tees on Trees</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🖤 Black Essentials</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🤍 White Classics</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🧵 Supima Cotton</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🏙 Mumbai Atelier</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">✦ Free Shipping India</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🌿 Tees on Trees</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🖤 Black Essentials</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🤍 White Classics</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🧵 Supima Cotton</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">🏙 Mumbai Atelier</span><span class="marquee-sep">·</span>
+    <span class="marquee-item">✦ Free Shipping India</span><span class="marquee-sep">·</span>
+  </div>
+</div>
+
+<!-- COLLECTION -->
+<section class="collection" id="collection">
+  <div class="collection-header">
+    <p class="section-eyebrow">🌳 Hanging Fresh</p>
+    <h2 class="collection-title">Pick Your <em>Tee</em></h2>
+    <p class="collection-sub">12 premium pieces. Two colours. Infinite ways to wear them.</p>
+    <div class="collection-controls">
+      <button class="filter-pill active" onclick="filterProducts('all',this)">All Tees</button>
+      <button class="filter-pill" onclick="filterProducts('black',this)">🖤 Black</button>
+      <button class="filter-pill" onclick="filterProducts('white',this)">🤍 White</button>
+      <select class="sort-pill" id="sortSel" onchange="sortProducts(this.value)">
+        <option value="default">Sort: Default</option>
+        <option value="price-asc">Price ↑</option>
+        <option value="price-desc">Price ↓</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+  </div>
+  <div id="collectionWrap"></div>
+</section>
+
+<!-- CRAFT -->
+<section class="craft" id="craft">
+  <div class="craft-visual">
+    <img class="craft-img" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=85&fit=crop" alt="Fabric"/>
+    <div class="craft-visual-bg"></div>
+    <div class="craft-visual-overlay">
+      <div class="craft-stat-ring"><div class="craft-stat-num">200g</div><div class="craft-stat-lbl">GSM structured drape</div></div>
+      <div class="craft-stat-ring"><div class="craft-stat-num">100%</div><div class="craft-stat-lbl">Supima single-origin</div></div>
+      <div class="craft-stat-ring"><div class="craft-stat-num">48h</div><div class="craft-stat-lbl">per garment, Mumbai</div></div>
+    </div>
+  </div>
+  <div class="craft-content">
+    <p class="craft-eyebrow">🌱 From Farm to Branch</p>
+    <h2 class="craft-title">Grown, woven,<br>and hung with<br><em>intention</em></h2>
+    <p class="craft-body">We don't chase trends. We've spent years perfecting a radical idea: that a t-shirt worn closest to the skin should be the finest garment you own.</p>
+    <p class="craft-body">Our Supima cotton grows on the Konkan coast. Our atelier in Dharavi has been cutting for 40 years. The result hangs from every tree.</p>
+    <button class="craft-cta" onclick="openInfoModal('fabric')">Discover Our Craft →</button>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="about">
+  <div class="feature-card">
+    <span class="feature-icon">🌾</span>
+    <span class="feature-num">01</span>
+    <h3 class="feature-title">Single-Origin Supima</h3>
+    <p class="feature-body">Grown on one farm on the Konkan coast. Traceable from seed to stitch, 45% softer than standard cotton.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">⚖️</span>
+    <span class="feature-num">02</span>
+    <h3 class="feature-title">Engineered Drape</h3>
+    <p class="feature-body">200g/m² fabric with structured yet fluid hand-feel. A silhouette that holds its form across decades of wear.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🧵</span>
+    <span class="feature-num">03</span>
+    <h3 class="feature-title">Mumbai Atelier</h3>
+    <p class="feature-body">Cut and sewn by master craftspeople in Dharavi, Mumbai — established 1981. Eight artisans. Every piece hand-numbered.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🎨</span>
+    <span class="feature-num">04</span>
+    <h3 class="feature-title">Permanent Colour</h3>
+    <p class="feature-body">Reactive-dyed in small batches. The black won't grey. The white won't yellow. Guaranteed for 5 years.</p>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-eyebrow" style="text-align:center">🌟 Worn & Loved</p>
+  <h2 class="testimonials-title">From the Tree to the Street</h2>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"I've worn luxury fashion my entire career. Nothing has felt as considered as the Sculptor in black."</p>
+      <p class="testi-author">— Arjun Sharma, Creative Director, Mumbai</p>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"The white is so precisely white. Not cream, not off-white. I've worn it fifty times. Still that white."</p>
+      <p class="testi-author">— Priya Menon, Architect, Bengaluru</p>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-quote">"I travel with two Vantas and nothing else. The cut holds its shape across cities and seasons."</p>
+      <p class="testi-author">— Rohan Iyer, Photographer, Delhi</p>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter">
+  <div>
+    <h2 class="nl-title">Stay in the<br><em>branches</em></h2>
+    <p class="nl-sub">New drops, atelier stories & exclusive offers.</p>
+  </div>
+  <div>
+    <div class="nl-form">
+      <input class="nl-input" type="email" id="nlEmail" placeholder="your@email.com"/>
+      <button class="nl-btn" onclick="subscribeNL()">Subscribe</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Vanta</div>
+      <p class="footer-tagline">Premium black & white t-shirts. Two colours. Zero compromise. Hanging fresh from Mumbai.</p>
+      <div class="footer-social">
+        <a href="#" onclick="showToast('Opening Instagram');return false;">ig</a>
+        <a href="#" onclick="showToast('Opening Twitter');return false;">tw</a>
+        <a href="#" onclick="showToast('Opening Pinterest');return false;">pt</a>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Collection</p>
+      <ul class="footer-links">
+        <li><a href="#" onclick="filterAndGo('all');return false;">All T-Shirts</a></li>
+        <li><a href="#" onclick="filterAndGo('black');return false;">Black Tees</a></li>
+        <li><a href="#" onclick="filterAndGo('white');return false;">White Tees</a></li>
+        <li><button onclick="openInfoModal('giftcard')">Gift Cards</button></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">About</p>
+      <ul class="footer-links">
+        <li><button onclick="openInfoModal('fabric')">Our Craft</button></li>
+        <li><button onclick="openInfoModal('atelier')">The Atelier</button></li>
+        <li><button onclick="openInfoModal('journal')">Journal</button></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Support</p>
+      <ul class="footer-links">
+        <li><button onclick="openInfoModal('sizeguide')">Size Guide</button></li>
+        <li><button onclick="openInfoModal('care')">Care Instructions</button></li>
+        <li><button onclick="openInfoModal('returns')">Returns</button></li>
+        <li><button onclick="openInfoModal('contact')">Contact Us</button></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Vanta. All rights reserved.</span>
+    <span>Mumbai, Maharashtra · India 🌿</span>
+  </div>
+</footer>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h2>Your <em>Cart</em></h2>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-line"><span>Subtotal</span><span id="cartSub">₹0</span></div>
+    <div class="cart-line"><span>Shipping</span><span>🎁 Free in India</span></div>
+    <div class="cart-total-row"><span>Total</span><span id="cartTot">₹0</span></div>
+    <button class="checkout-btn" onclick="openCheckout()">Checkout →</button>
+    <button class="continue-btn" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="product-overlay-modal" id="productOverlay" onclick="handleProdOverlay(event)">
+  <div class="product-modal" id="productModal">
+    <div class="product-modal-img" id="modalImgWrap">
+      <button class="modal-close-btn" onclick="closeProdModal()">✕</button>
+    </div>
+    <div class="product-modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="checkout-overlay" id="checkoutOverlay" onclick="handleCOClick(event)">
+  <div class="checkout-modal" id="checkoutModalInner">
+    <div class="checkout-form-wrap">
+      <div id="orderSuccess" class="order-success">
+        <div class="success-emoji">🎉</div>
+        <h2 class="success-title">Order Placed!</h2>
+        <p class="success-num" id="orderNum"></p>
+        <p class="success-body">Your tees are being prepared in our Mumbai atelier. Expect delivery in 3–5 days.</p>
+        <button class="success-close" onclick="closeCheckout()">Close & Continue Shopping</button>
+      </div>
+      <div id="orderFormInner">
+        <button class="checkout-back" onclick="closeCheckout()">← Back to Cart</button>
+        <h2 class="checkout-title">Checkout</h2>
+        <p class="checkout-sub">🔒 Secure · Free Delivery Across India</p>
+        <div class="steps-bar">
+          <button class="step-tab active" id="stab1">Contact</button>
+          <button class="step-tab" id="stab2">Delivery</button>
+          <button class="step-tab" id="stab3">Payment</button>
+        </div>
+        <!-- Step 1 -->
+        <div class="form-step active" id="fstep1">
+          <p class="form-section-lbl">Contact Details</p>
+          <div class="form-row full"><div class="form-group"><label>Full Name</label><input type="text" id="fn" placeholder="Arjun Sharma"/><span class="field-err" id="en">Please enter your name</span></div></div>
+          <div class="form-row full"><div class="form-group"><label>Email</label><input type="email" id="fe" placeholder="arjun@email.com"/><span class="field-err" id="ee">Enter a valid email</span></div></div>
+          <div class="form-row full"><div class="form-group"><label>Mobile</label><input type="tel" id="fp" placeholder="+91 98765 43210"/><span class="field-err" id="ep">Enter your number</span></div></div>
+          <button class="step-next" onclick="goStep(2)">Continue to Delivery →</button>
+        </div>
+        <!-- Step 2 -->
+        <div class="form-step" id="fstep2">
+          <p class="form-section-lbl">Delivery Address</p>
+          <div class="form-row full"><div class="form-group"><label>Address</label><input type="text" id="fa" placeholder="14 Marine Drive"/><span class="field-err" id="ea">Required</span></div></div>
+          <div class="form-row full"><div class="form-group"><label>Apartment / Floor (optional)</label><input type="text" id="fa2" placeholder="Flat 3B"/></div></div>
+          <div class="form-row">
+            <div class="form-group"><label>City</label><input type="text" id="fc" placeholder="Mumbai"/><span class="field-err" id="ec">Required</span></div>
+            <div class="form-group"><label>Pincode</label><input type="text" id="fpi" placeholder="400001"/><span class="field-err" id="epi">6-digit pin</span></div>
+          </div>
+          <div class="form-row full"><div class="form-group"><label>State</label>
+            <select id="fst"><option value="">Select state</option><option>Maharashtra</option><option>Karnataka</option><option>Delhi</option><option>Tamil Nadu</option><option>Gujarat</option><option>West Bengal</option><option>Telangana</option><option>Rajasthan</option><option>Other</option></select>
+            <span class="field-err" id="est">Select a state</span>
+          </div></div>
+          <button class="step-next" onclick="goStep(3)">Continue to Payment →</button>
+        </div>
+        <!-- Step 3 -->
+        <div class="form-step" id="fstep3">
+          <p class="form-section-lbl">Payment</p>
+          <div class="form-row full"><div class="form-group"><label>Card Number</label><input type="text" id="fcard" placeholder="4242 4242 4242 4242" maxlength="19" oninput="fmtCard(this)"/><span class="field-err" id="ecard">Enter 16-digit card number</span></div></div>
+          <div class="form-row">
+            <div class="form-group"><label>Expiry</label><input type="text" id="fexp" placeholder="MM / YY" maxlength="7" oninput="fmtExp(this)"/><span class="field-err" id="eexp">Required</span></div>
+            <div class="form-group"><label>CVC</label><input type="text" id="fcvc" placeholder="•••" maxlength="3"/><span class="field-err" id="ecvc">3 digits</span></div>
+          </div>
+          <div class="form-row full"><div class="form-group"><label>Name on Card</label><input type="text" id="fcn" placeholder="Arjun Sharma"/></div></div>
+          <button class="place-order" onclick="placeOrder()">🛍 Place Order — Free Delivery</button>
+        </div>
+      </div>
+    </div>
+    <div class="checkout-summary-panel">
+      <p class="summary-lbl">Order Summary</p>
+      <div id="sumItems"></div>
+      <div id="sumTotals"></div>
+    </div>
+  </div>
+</div>
+
+<!-- INFO MODAL -->
+<div class="info-overlay" id="infoOverlay" onclick="handleInfoClick(event)">
+  <div class="info-modal" id="infoModal">
+    <button class="info-modal-close" onclick="closeInfoModal()">✕</button>
+    <p class="info-modal-eyebrow" id="iEyebrow"></p>
+    <h2 class="info-modal-title" id="iTitle"></h2>
+    <div class="info-modal-body" id="iBody"></div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-overlay" id="searchOverlay">
+  <button class="search-close" onclick="closeSearch()">✕</button>
+  <div class="search-input-wrap">
+    <span style="font-size:22px;color:var(--bark-mid)">🔍</span>
+    <input class="search-input" type="text" id="searchInput" placeholder="Search tees…" oninput="liveSearch(this.value)"/>
+  </div>
+  <div class="search-results-grid" id="searchResults"></div>
+</div>
+
+<script>
+const INR = n => '₹'+n.toLocaleString('en-IN');
+
+const PRODUCTS = [
+  {id:1, name:'The Architect Tee', variant:'black', price:799,  color:'#FF5733', img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=88&fit=crop&crop=top',   desc:'The cornerstone of any considered wardrobe. A boxy, oversized silhouette in our heaviest 200gsm cotton, with a reinforced crew neck built to hold its shape over decades of wear.'},
+  {id:2, name:'The Sculptor Tee',  variant:'white', price:899,  color:'#2D7DD2', img:'https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=88&fit=crop&crop=top',   desc:'A tailored silhouette that moves with precision. Side seams rotated forward 1.5cm to create a clean front panel and an effortlessly structured line down the body.'},
+  {id:3, name:'The Artisan Tee',   variant:'black', price:999,  color:'#7B2FBE', img:'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&q=88&fit=crop&crop=top',   desc:'Our most refined piece. Crafted from a tighter long-staple weave that achieves an almost mercerised sheen. The hem weighted with a discreet chainstitched detail.'},
+  {id:4, name:'The Architect Tee', variant:'white', price:799,  color:'#F4A400', img:'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600&q=88&fit=crop&crop=top',  desc:'The white edition carries a subtle optical brightening giving it a crisp, architectural quality under any light. The cornerstone of the Vanta system.'},
+  {id:5, name:'The Sculptor Tee',  variant:'black', price:899,  color:'#00B4A0', img:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&q=88&fit=crop&crop=top',   desc:'A tailored silhouette in obsidian black. Side seams rotated forward for a clean front panel. Reactive-dyed in small batches to resist fading for years.'},
+  {id:6, name:'The Artisan Tee',   variant:'white', price:999,  color:'#E8336D', img:'https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&q=88&fit=crop&crop=top',   desc:'Our most refined piece in crisp white. Long-staple weave achieves an almost mercerised sheen. The hem is weighted with a discreet chainstitched detail.'},
+  {id:7, name:'The Essential Tee', variant:'black', price:649,  color:'#3B4FCC', img:'https://images.unsplash.com/photo-1527719327859-c6ce80353573?w=600&q=88&fit=crop&crop=top',  desc:'Stripped of everything unnecessary. The Essential is our entry point — a relaxed crew neck with a slightly longer hem for effortless tucking.'},
+  {id:8, name:'The Essential Tee', variant:'white', price:649,  color:'#F07F20', img:'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&q=88&fit=crop&crop=top',  desc:'The Essential in pure white. A relaxed crew neck with a slightly longer hem designed for effortless, unfussy dressing.'},
+  {id:9, name:'The Minimal Tee',   variant:'black', price:549,  color:'#0A8C7C', img:'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&q=88&fit=crop&crop=top',  desc:'A slimmer cut for those who like their tee close to the body. 180gsm cotton. Narrower shoulder seam. The definitive fitted black tee.'},
+  {id:10,name:'The Minimal Tee',   variant:'white', price:549,  color:'#8B5CF6', img:'https://images.unsplash.com/photo-1591195853828-11db59a44f43?w=600&q=88&fit=crop&crop=top',  desc:'A slimmer cut in crisp white. 180gsm cotton with a narrower shoulder seam for a clean, close silhouette. The definitive fitted white tee.'},
+  {id:11,name:'The Classic Tee',   variant:'black', price:500,  color:'#C0213C', img:'https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?w=600&q=88&fit=crop&crop=top',  desc:'Back to first principles. The Classic is cut from our foundation 160gsm Supima cotton in a timeless regular fit. Pure, simple, enduring.'},
+  {id:12,name:'The Classic Tee',   variant:'white', price:500,  color:'#1E90FF', img:'https://images.unsplash.com/photo-1564859228273-274232fdb516?w=600&q=88&fit=crop&crop=top', desc:'Back to first principles in pure white. 160gsm Supima cotton, timeless regular fit. Pure, simple, enduring.'},
+];
+
+let cart=[], wishlist=[], currProd=null, currFilter='all', currSort='default', coStep=1;
+
+function smoothTo(id,e){if(e)e.preventDefault();document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+
+function getList(){
+  let list = currFilter==='all'?[...PRODUCTS]:PRODUCTS.filter(p=>p.variant===currFilter);
+  if(currSort==='price-asc')list.sort((a,b)=>a.price-b.price);
+  else if(currSort==='price-desc')list.sort((a,b)=>b.price-a.price);
+  else if(currSort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+  return list;
+}
+
+const BRANCH_SVGS=[
+  `<svg class="branch-rail" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-10,62 Q300,28 600,52 Q900,72 1210,38" stroke="#5C2E0A" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <circle cx="-5" cy="62" r="14" fill="#5C2E0A"/><circle cx="1205" cy="38" r="14" fill="#5C2E0A"/>
+    <ellipse cx="100" cy="36" rx="26" ry="14" fill="#35A05A" transform="rotate(-35,100,36)"/>
+    <ellipse cx="280" cy="22" rx="22" ry="13" fill="#52B86A" transform="rotate(20,280,22)"/>
+    <ellipse cx="500" cy="32" rx="20" ry="12" fill="#7ED957" transform="rotate(-15,500,32)"/>
+    <ellipse cx="730" cy="48" rx="24" ry="14" fill="#35A05A" transform="rotate(25,730,48)"/>
+    <ellipse cx="960" cy="28" rx="22" ry="13" fill="#52B86A" transform="rotate(-30,960,28)"/>
+    <ellipse cx="1100" cy="40" rx="20" ry="12" fill="#7ED957" transform="rotate(20,1100,40)"/>
+  </svg>`,
+  `<svg class="branch-rail" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-10,42 Q300,68 600,44 Q900,22 1210,58" stroke="#6B3A1A" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <circle cx="-5" cy="42" r="14" fill="#6B3A1A"/><circle cx="1205" cy="58" r="14" fill="#6B3A1A"/>
+    <ellipse cx="150" cy="54" rx="24" ry="14" fill="#52B86A" transform="rotate(25,150,54)"/>
+    <ellipse cx="380" cy="50" rx="22" ry="13" fill="#7ED957" transform="rotate(-20,380,50)"/>
+    <ellipse cx="600" cy="36" rx="20" ry="12" fill="#35A05A" transform="rotate(15,600,36)"/>
+    <ellipse cx="820" cy="26" rx="24" ry="14" fill="#52B86A" transform="rotate(-30,820,26)"/>
+    <ellipse cx="1040" cy="44" rx="22" ry="13" fill="#7ED957" transform="rotate(20,1040,44)"/>
+  </svg>`,
+  `<svg class="branch-rail" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-10,50 Q300,38 600,58 Q900,70 1210,44" stroke="#7B4A2A" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <circle cx="-5" cy="50" r="14" fill="#7B4A2A"/><circle cx="1205" cy="44" r="14" fill="#7B4A2A"/>
+    <ellipse cx="120" cy="40" rx="26" ry="15" fill="#35A05A" transform="rotate(-25,120,40)"/>
+    <ellipse cx="340" cy="34" rx="22" ry="13" fill="#7ED957" transform="rotate(30,340,34)"/>
+    <ellipse cx="560" cy="46" rx="20" ry="12" fill="#52B86A" transform="rotate(-20,560,46)"/>
+    <ellipse cx="780" cy="56" rx="24" ry="14" fill="#35A05A" transform="rotate(15,780,56)"/>
+    <ellipse cx="1000" cy="38" rx="22" ry="13" fill="#52B86A" transform="rotate(-30,1000,38)"/>
+    <ellipse cx="1150" cy="50" rx="20" ry="12" fill="#7ED957" transform="rotate(25,1150,50)"/>
+  </svg>`
+];
+
+function renderCollection(){
+  const wrap=document.getElementById('collectionWrap');
+  wrap.innerHTML='';
+  const list=getList();
+  if(!list.length){wrap.innerHTML='<p style="text-align:center;padding:60px;color:var(--bark-mid);font-size:18px">No tees found 🌿</p>';return;}
+  // split into rows of 4
+  const rows=[];
+  for(let i=0;i<list.length;i+=4)rows.push(list.slice(i,i+4));
+  rows.forEach((row,ri)=>{
+    const rowEl=document.createElement('div');
+    rowEl.className='branch-row';
+    rowEl.innerHTML=BRANCH_SVGS[ri%3];
+    const grid=document.createElement('div');
+    grid.className='tee-row-grid';
+    const rots=[-2,1.5,-1,2.5];
+    const durs=[5,6,4.5,5.5];
+    const dlys=[0,0.8,1.4,0.4];
+    row.forEach((p,ci)=>{
+      const wished=wishlist.includes(p.id);
+      const hanger=document.createElement('div');
+      hanger.className='tee-hanger';
+      hanger.style.cssText=`--rot:${rots[ci%4]}deg;--dur:${durs[ci%4]}s;--dly:${dlys[ci%4]}s`;
+      hanger.innerHTML=`
+        <div class="hang-string"></div>
+        <div class="hang-pin"></div>
+        <div class="tee-card" style="--color:${p.color}" onclick="openProdModal(${p.id})">
+          ${ri===0&&ci===0?'<span class="tee-badge-new">New</span>':''}
+          <div class="tee-img-wrap">
+            <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+          </div>
+          <div class="tee-color-band"></div>
+          <div class="tee-info">
+            <div class="tee-name">${p.name}</div>
+            <div class="tee-meta">
+              <span class="tee-variant-badge">${p.variant==='black'?'🖤 Black':'🤍 White'}</span>
+              <span class="tee-price">${INR(p.price)}</span>
+            </div>
+            <div class="tee-actions">
+              <button class="tee-add-btn" onclick="event.stopPropagation();quickAdd(${p.id})">+ Add</button>
+              <button class="tee-wish-btn ${wished?'active':''}" onclick="event.stopPropagation();toggleWish(${p.id},this)">${wished?'♥':'♡'}</button>
+            </div>
+          </div>
+        </div>`;
+      grid.appendChild(hanger);
+    });
+    rowEl.appendChild(grid);
+    wrap.appendChild(rowEl);
+  });
+}
+
+function filterAndGo(f){
+  currFilter=f;currSort='default';
+  document.getElementById('sortSel').value='default';
+  document.querySelectorAll('.filter-pill').forEach(b=>{
+    b.classList.toggle('active',b.textContent.toLowerCase().includes(f)||f==='all'&&b.textContent.includes('All'));
+  });
+  renderCollection();smoothTo('collection');
+}
+function filterProducts(f,btn){
+  currFilter=f;
+  document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCollection();
+}
+function sortProducts(v){currSort=v;renderCollection()}
+
+function quickAdd(id){const p=PRODUCTS.find(x=>x.id===id);addToCart(p,'M')}
+function toggleWish(id,btn){
+  if(wishlist.includes(id)){wishlist=wishlist.filter(x=>x!==id);btn.textContent='♡';btn.classList.remove('active');showToast('Removed from wishlist')}
+  else{wishlist.push(id);btn.textContent='♥';btn.classList.add('active');showToast('Added to wishlist ♥')}
+}
+
+function openProdModal(id){
+  currProd=id;
+  const p=PRODUCTS.find(x=>x.id===id);
+  document.getElementById('modalImgWrap').innerHTML=`
+    <button class="modal-close-btn" onclick="closeProdModal()">✕</button>
+    <img src="${p.img}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;filter:saturate(.5) brightness(1.05);" loading="lazy"/>`;
+  document.getElementById('modalBody').innerHTML=`
+    <p class="modal-eyebrow">Vanta Collection 01</p>
+    <h2 class="modal-name">${p.name}</h2>
+    <p class="modal-variant"><span class="modal-color-dot" style="background:${p.color}"></span>${p.variant==='black'?'Obsidian Black':'Crisp White'} · Supima Cotton</p>
+    <p class="modal-price">${INR(p.price)}</p>
+    <p class="modal-desc">${p.desc}</p>
+    <p class="size-label">Select Size</p>
+    <div class="size-row">
+      <div class="size-opt" onclick="selSize(this)">XS</div>
+      <div class="size-opt selected" onclick="selSize(this)">S</div>
+      <div class="size-opt" onclick="selSize(this)">M</div>
+      <div class="size-opt" onclick="selSize(this)">L</div>
+      <div class="size-opt" onclick="selSize(this)">XL</div>
+      <div class="size-opt" onclick="selSize(this)">XXL</div>
+    </div>
+    <button class="size-guide-lnk" onclick="openInfoModal('sizeguide')">Size Guide →</button>
+    <button class="modal-add-btn" style="background:${p.color}" onclick="modalAddCart()">Add to Cart 🛍</button>
+    <button class="modal-wish-btn" onclick="modalWish(${p.id})">${wishlist.includes(p.id)?'♥ Wishlisted':'♡ Add to Wishlist'}</button>`;
+  document.getElementById('productOverlay').classList.add('open');
+}
+function selSize(el){el.closest('.size-row').querySelectorAll('.size-opt').forEach(s=>s.classList.remove('selected'));el.classList.add('selected')}
+function modalAddCart(){
+  const p=PRODUCTS.find(x=>x.id===currProd);
+  const s=document.querySelector('#modalBody .size-opt.selected');
+  addToCart(p,s?s.textContent:'M');closeProdModal();
+}
+function modalWish(id){
+  const btn=document.querySelector('.modal-wish-btn');
+  if(wishlist.includes(id)){wishlist=wishlist.filter(x=>x!==id);if(btn)btn.textContent='♡ Add to Wishlist';showToast('Removed from wishlist')}
+  else{wishlist.push(id);if(btn)btn.textContent='♥ Wishlisted';showToast('Added to wishlist ♥')}
+  renderCollection();
+}
+function handleProdOverlay(e){if(e.target===document.getElementById('productOverlay'))closeProdModal()}
+function closeProdModal(){document.getElementById('productOverlay').classList.remove('open')}
+
+function addToCart(p,size){
+  const f=cart.find(i=>i.id===p.id&&i.size===size);
+  if(f)f.qty++;else cart.push({...p,size,qty:1});
+  updateCart();showToast(`${p.name} (${size}) added 🛍`);openCart();
+}
+function changeQty(id,size,d){
+  const i=cart.find(x=>x.id===id&&x.size===size);
+  if(!i)return;i.qty+=d;
+  if(i.qty<=0)removeItem(id,size);else updateCart();
+}
+function removeItem(id,size){cart=cart.filter(x=>!(x.id===id&&x.size===size));updateCart();showToast('Item removed')}
+function updateCart(){
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('cartCount').textContent=count;
+  document.getElementById('cartSub').textContent=INR(total);
+  document.getElementById('cartTot').textContent=INR(total);
+  const el=document.getElementById('cartItems');
+  el.innerHTML='';
+  if(!cart.length){
+    el.innerHTML=`<div class="cart-empty"><div class="cart-empty-icon">🌿</div><p class="cart-empty-title">Your cart is empty</p><p class="cart-empty-sub">Pick a tee from the tree!</p><button class="browse-btn" onclick="closeCart();smoothTo('collection')">Browse Tees</button></div>`;
+    document.getElementById('cartFooter').style.display='none';
+  }else{
+    cart.forEach(i=>{
+      const d=document.createElement('div');d.className='cart-item';
+      d.innerHTML=`<img class="cart-item-img" src="${i.img}" alt="${i.name}" style="border:3px solid ${i.color}"/>
+        <div>
+          <div class="cart-item-name">${i.name}</div>
+          <div class="cart-item-detail">${i.variant==='black'?'🖤 Black':'🤍 White'} · Size ${i.size}</div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${i.id},'${i.size}',-1)">−</button>
+            <span>${i.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${i.id},'${i.size}',1)">+</button>
+          </div>
+          <button class="remove-btn" onclick="removeItem(${i.id},'${i.size}')">Remove</button>
+        </div>
+        <span class="cart-item-price">${INR(i.price*i.qty)}</span>`;
+      el.appendChild(d);
+    });
+    document.getElementById('cartFooter').style.display='block';
+  }
+}
+function openCart(){document.getElementById('cartOverlay').classList.add('open');document.getElementById('cartDrawer').classList.add('open')}
+function closeCart(){document.getElementById('cartOverlay').classList.remove('open');document.getElementById('cartDrawer').classList.remove('open')}
+
+// CHECKOUT
+let coS=1;
+function openCheckout(){
+  if(!cart.length){showToast('Your cart is empty 🌿');return}
+  closeCart();coS=1;showStep(1);
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  document.getElementById('sumItems').innerHTML=cart.map(i=>`
+    <div class="sum-item">
+      <img class="sum-item-img" src="${i.img}" alt="${i.name}" style="border:2px solid ${i.color}"/>
+      <div><div class="sum-item-name">${i.name}</div><div class="sum-item-det">${i.variant==='black'?'Black':'White'} · ${i.size} · ×${i.qty}</div><div class="sum-item-price">${INR(i.price*i.qty)}</div></div>
+    </div>`).join('');
+  document.getElementById('sumTotals').innerHTML=`
+    <div class="sum-line"><span>Subtotal</span><span>${INR(total)}</span></div>
+    <div class="sum-line"><span>Shipping</span><span>🎁 Free</span></div>
+    <div class="sum-grand"><span>Total</span><span>${INR(total)}</span></div>`;
+  document.getElementById('checkoutOverlay').classList.add('open');
+}
+function showStep(n){
+  for(let i=1;i<=3;i++){
+    document.getElementById('fstep'+i).classList.toggle('active',i===n);
+    const t=document.getElementById('stab'+i);
+    t.classList.remove('active','done');
+    if(i===n)t.classList.add('active');else if(i<n)t.classList.add('done');
+  }coS=n;
+}
+function validate(n){
+  let ok=true;
+  const req=(id,eid,chk)=>{
+    const v=document.getElementById(id).value.trim();
+    const pass=chk?chk(v):v.length>0;
+    document.getElementById(id).classList.toggle('err',!pass);
+    document.getElementById(eid).classList.toggle('show',!pass);
+    if(!pass)ok=false;
+  };
+  if(n===1){req('fn','en');req('fe','ee',v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));req('fp','ep',v=>v.length>=8)}
+  else if(n===2){req('fa','ea');req('fc','ec');req('fpi','epi',v=>/^\d{6}$/.test(v));req('fst','est')}
+  else if(n===3){req('fcard','ecard',v=>v.replace(/\s/g,'').length===16);req('fexp','eexp',v=>v.length>=5);req('fcvc','ecvc',v=>v.length===3)}
+  return ok;
+}
+function goStep(n){if(!validate(coS))return;showStep(n)}
+function fmtCard(i){let v=i.value.replace(/\D/g,'').slice(0,16);i.value=v.match(/.{1,4}/g)?.join(' ')||v}
+function fmtExp(i){let v=i.value.replace(/\D/g,'').slice(0,4);if(v.length>=3)v=v.slice(0,2)+' / '+v.slice(2);i.value=v}
+function handleCOClick(e){if(e.target===document.getElementById('checkoutOverlay'))closeCheckout()}
+function closeCheckout(){document.getElementById('checkoutOverlay').classList.remove('open');document.getElementById('orderSuccess').classList.remove('show');document.getElementById('orderFormInner').style.display='block'}
+function placeOrder(){
+  if(!validate(3))return;
+  const num='VNT-'+Math.floor(100000+Math.random()*900000);
+  document.getElementById('orderNum').textContent='Order '+num;
+  document.getElementById('orderFormInner').style.display='none';
+  document.getElementById('orderSuccess').classList.add('show');
+  cart=[];updateCart();
+}
+
+// INFO MODALS
+const INFO={
+  sizeguide:{eyebrow:'Fit & Sizing',title:'Size <em>Guide</em>',body:`<p>All Vanta tees are cut generously. If between sizes, size down for a cleaner drape or size up for an oversized silhouette.</p><table class="size-table"><thead><tr><th>Size</th><th>Chest (cm)</th><th>Length (cm)</th><th>Shoulder (cm)</th></tr></thead><tbody><tr><td>XS</td><td>88–92</td><td>67</td><td>43</td></tr><tr><td>S</td><td>92–97</td><td>70</td><td>45</td></tr><tr><td>M</td><td>97–103</td><td>73</td><td>47</td></tr><tr><td>L</td><td>103–109</td><td>76</td><td>49</td></tr><tr><td>XL</td><td>109–116</td><td>79</td><td>51</td></tr><tr><td>XXL</td><td>116–124</td><td>82</td><td>53</td></tr></tbody></table>`},
+  care:{eyebrow:'Garment Care',title:'Care <em>Instructions</em>',body:`<h3>Washing</h3><ul><li>Machine wash cold (30°C) on gentle cycle</li><li>Turn inside out before washing</li><li>Wash black with black, white with white</li><li>Use mild, pH-neutral detergent</li><li>Avoid bleach entirely</li></ul><h3>Drying</h3><ul><li>Air dry flat or hang in shade</li><li>Do not tumble dry — heat affects the 200gsm weave</li></ul><h3>Ironing</h3><ul><li>Iron on medium (cotton setting)</li><li>Iron black tees inside out to avoid surface shine</li></ul>`},
+  returns:{eyebrow:'Returns Policy',title:'Returns & <em>Exchanges</em>',body:`<p>Returns accepted within 30 days of delivery. Items must be unworn, unwashed, and in original packaging.</p><h3>How to Return</h3><ul><li>Email returns@vanta.in with your order number</li><li>We send a prepaid label within 24 hours</li><li>Refund processed in 5–7 business days</li></ul><h3>Exchanges</h3><p>Email "Exchange" with the new item and we ship free.</p>`},
+  contact:{eyebrow:'Get in Touch',title:'Contact <em>Vanta</em>',body:`<h3>Customer Support</h3><p>Email: hello@vanta.in<br>Hours: Mon–Sat, 10am–7pm IST<br>WhatsApp: +91 98200 00000</p><h3>Atelier Visits</h3><p>14 Mathuradas Mill Compound, Lower Parel, Mumbai 400013<br>Friday visits by appointment: atelier@vanta.in</p><h3>Press</h3><p>press@vanta.in</p>`},
+  fabric:{eyebrow:'Materials',title:'Fabric <em>Sourcing</em>',body:`<p>Every Vanta tee begins on a single farm on the Konkan coast of Maharashtra, where our partner growers have cultivated long-staple Supima cotton for three generations.</p><h3>Why Supima</h3><p>Supima fibres are 34mm+ in length — nearly twice standard cotton. Longer fibres resist pilling, hold colour, and grow softer with every wash.</p><h3>Our Mill</h3><p>Yarn is sent to our mill in Ichalkaranji, Maharashtra — woven into our proprietary 200gsm, 180gsm, and 160gsm fabrics using shuttle looms.</p><h3>Dye Process</h3><p>Reactive dyeing in 50kg batches — the colour becomes a permanent part of the fibre, not a surface coating.</p>`},
+  atelier:{eyebrow:'Where it\'s made',title:'The <em>Atelier</em>',body:`<p>Our atelier occupies a converted mill building in Dharavi, Mumbai — the neighbourhood that has quietly made garments for the world's luxury houses for decades.</p><h3>Eight Artisans</h3><p>Each master tailor has 15+ years of experience. Every tee passes through every pair of hands before leaving.</p><h3>The Process</h3><ul><li>Pattern cutting by hand with aluminium templates</li><li>5-thread overlocker for side seams</li><li>Double-needle chainstitched hem detail</li><li>Each tee inspected under 6000K daylight lamp and hand-numbered</li></ul>`},
+  journal:{eyebrow:'Vanta Journal',title:'Stories in <em>Colour</em>',body:`<h3>The 200gsm Question</h3><p>Why did we choose 200 grams per square metre? Our head of fabric explains the structural logic behind our heaviest weave.</p><h3>A Day in the Atelier</h3><p>A morning with Rajan, our lead tailor of 22 years. From first cut to final inspection.</p><h3>On Black</h3><p>There are 47 distinct commercial "blacks" in textile production. We tested 31 of them before landing on our reactive obsidian.</p>`},
+  giftcard:{eyebrow:'Gift Vanta',title:'Gift <em>Cards</em>',body:`<p>Give the freedom to pick their perfect tee.</p><h3>Denominations</h3><ul><li>₹500 — The Classic</li><li>₹799 — The Architect</li><li>₹999 — The Artisan</li><li>Custom: ₹500–₹5,000</li></ul><h3>How It Works</h3><p>Delivered by email within 30 minutes. Never expires. Email giftcards@vanta.in to purchase.</p>`}
+};
+function openInfoModal(k){
+  const c=INFO[k];if(!c)return;
+  document.getElementById('iEyebrow').textContent=c.eyebrow;
+  document.getElementById('iTitle').innerHTML=c.title;
+  document.getElementById('iBody').innerHTML=c.body;
+  document.getElementById('infoOverlay').classList.add('open');
+}
+function closeInfoModal(){document.getElementById('infoOverlay').classList.remove('open')}
+function handleInfoClick(e){if(e.target===document.getElementById('infoOverlay'))closeInfoModal()}
+
+// SEARCH
+function openSearch(){document.getElementById('searchOverlay').classList.add('open');document.getElementById('searchInput').focus()}
+function closeSearch(){document.getElementById('searchOverlay').classList.remove('open')}
+function liveSearch(q){
+  const res=document.getElementById('searchResults');
+  if(!q.trim()){res.innerHTML='';return}
+  const matches=PRODUCTS.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.variant.includes(q.toLowerCase()));
+  res.innerHTML=matches.slice(0,6).map(p=>`
+    <div class="search-item" onclick="closeSearch();openProdModal(${p.id})">
+      <img src="${p.img}" alt="${p.name}" style="border-bottom:4px solid ${p.color}"/>
+      <div class="search-item-name">${p.name}</div>
+      <div class="search-item-price">${p.variant==='black'?'🖤':'🤍'} ${INR(p.price)}</div>
+    </div>`).join('')||'<div style="color:var(--bark-mid);grid-column:1/-1;padding:16px 0;font-size:15px">No results 🌿</div>';
+}
+
+// NEWSLETTER
+function subscribeNL(){
+  const e=document.getElementById('nlEmail').value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){showToast('Please enter a valid email');return}
+  document.getElementById('nlEmail').value='';
+  showToast('Subscribed! Welcome to the tree 🌿');
+}
+
+// TOAST
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// NAV scroll
+window.addEventListener('scroll',()=>{
+  document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>80);
+});
+
+// KEYBOARD
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeProdModal();closeCheckout();closeInfoModal();closeSearch();closeCart()}
+});
+
+// CURSOR
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function anim(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim)})();
+
+// HERO TEE SWAY
+document.querySelectorAll('.hero-tee').forEach((el,i)=>{
+  el.style.transformOrigin='top center';
+  el.style.animation=`sway ${4+i*0.5}s ease-in-out infinite`;
+  el.style.animationDelay=el.style.getPropertyValue('--hdly')||'0s';
+});
+
+// INIT
+renderCollection();
+updateCart();
+</script>
+</body>
+</html>
